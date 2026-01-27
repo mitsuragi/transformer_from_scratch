@@ -2,6 +2,7 @@
 __pycache__/
 input/
 dataset/
+models/
 .notebook/
 *.pdf
 *.zip

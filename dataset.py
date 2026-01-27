@@ -28,7 +28,7 @@ class NewsDataset(Dataset):
         return len(self.texts)
 
     def encode(self, text):
-        tokens = tokenizer.tokenize(text)
+        tokens = self.tokenizer.tokenize(text)
 
         tokens = ['<CLS>'] + tokens
 

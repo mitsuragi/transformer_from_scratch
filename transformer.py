@@ -262,6 +262,7 @@ class TransformerClassifier(nn.Module):
 
         self.encoder = Encoder(
             vocab_size,
+            pad_idx,
             embed_size,
             num_layers,
             heads,
