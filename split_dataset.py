@@ -63,7 +63,7 @@ def main(args):
         "test": []
     }
 
-    for label_name, label_id in [("fake", 0), ("real", 1)]:
+    for label_name, label_id in [("fake", 0), ('real' if os.path.exists(os.path.join(input_dir, 'real')) else 'legit', 1)]:
         src_dir = input_dir / label_name
         files = os.listdir(src_dir)
 

@@ -57,7 +57,7 @@ class NewsDataset(Dataset):
             'label': torch.tensor(label, dtype=torch.long)
         }
 
-def get_dataloaders(root_dir, batch_size, num_workers):
+def get_dataloaders(root_dir, batch_size, max_len, num_workers):
     if not os.path.exists(root_dir):
         raise FileNotFoundError(f'Директория {root_dir} отсутствует')
 
@@ -66,9 +66,9 @@ def get_dataloaders(root_dir, batch_size, num_workers):
     df = pd.read_csv(os.path.join(root_dir, 'train.csv'))
     vocab.build(df['text'], tokenizer)
 
-    train_dataset = NewsDataset(os.path.join(root_dir, 'train.csv'), tokenizer, vocab)
-    eval_dataset = NewsDataset(os.path.join(root_dir, 'eval.csv'), tokenizer, vocab)
-    test_dataset = NewsDataset(os.path.join(root_dir, 'test.csv'), tokenizer, vocab)
+    train_dataset = NewsDataset(os.path.join(root_dir, 'train.csv'), tokenizer, vocab, max_len)
+    eval_dataset = NewsDataset(os.path.join(root_dir, 'eval.csv'), tokenizer, vocab, max_len)
+    test_dataset = NewsDataset(os.path.join(root_dir, 'test.csv'), tokenizer, vocab, max_len)
 
     train_dataloader = DataLoader(train_dataset,
                                   batch_size=batch_size,

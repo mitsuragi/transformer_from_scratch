@@ -111,8 +111,10 @@ def main():
     parser.add_argument('--data_dir', type=str, default='input', help='Директория с исходными данными')
     parser.add_argument('--batch_size', type=int, default=16, help='Размер батча')
     parser.add_argument('--epochs', type=int, default=10, help='Количество эпох')
-    parser.add_argument('--lr', type=float, default=1e-4, help='Learning rate')
+    parser.add_argument('--lr', type=float, default=3e-4, help='Learning rate')
     parser.add_argument('--save_dir', type=str, default='models', help='Директория для сохранения моделей и результатов')
+    parser.add_argument('--max_len', type=int, default=256, help='Максимальная длина текста')
+    parser.add_argument('--dropout', type=float, default=0.1, help='Коэффициент dropout')
     parser.add_argument('--num_workers', type=int, default=0, help='Количество workers для даталоадера')
 
     args = parser.parse_args()
@@ -123,7 +125,7 @@ def main():
     os.makedirs(args.save_dir, exist_ok=True)
 
     print('Загрузка данных...')
-    dataloaders = get_dataloaders(args.data_dir, args.batch_size, args.num_workers)
+    dataloaders = get_dataloaders(args.data_dir, args.batch_size, args.max_len, args.num_workers)
     train_dataloader = dataloaders['train']
     eval_dataloader = dataloaders['eval']
     test_dataloader = dataloaders['test']
@@ -132,11 +134,19 @@ def main():
     model = TransformerClassifier(
         vocab_size=len(vocab),
         pad_idx=vocab.get('<PAD>'),
-        device=str(device)
-    )
+        max_length=args.max_len,
+        dropout=args.dropout,
+        device=str(device),
+    ).to(device)
 
     optimizer = optim.Adam(model.parameters(), lr=args.lr)
     criterion = nn.CrossEntropyLoss()
+    scheduler = optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer,
+        mode='max',
+        factor=0.5,
+        patience=2
+    )
 
     print('Начало обучения')
 
@@ -172,6 +182,8 @@ def main():
             'f1': val_f1,
             'roc_auc': val_roc 
         })
+
+        scheduler.step(val_f1)
 
         print(f'Epoch {epoch}/{args.epochs}:')
         print(f'Train - Loss: {train_loss:.4f}, Acc: {train_acc:.4f}, '
