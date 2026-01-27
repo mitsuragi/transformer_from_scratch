@@ -109,7 +109,7 @@ if __name__ == "__main__":
     )
 
     parser.add_argument("--input", required=True, help="Путь к исходному датасету")
-    parser.add_argument("--output", default="output", help="Папка для результата")
+    parser.add_argument("--output", default="input", help="Папка для результата")
 
     parser.add_argument("--train", type=float, default=0.7)
     parser.add_argument("--eval", type=float, default=0.15)

@@ -11,10 +11,10 @@ class SelfAttention(nn.Module):
         assert(self.head_dim * heads == embed_size), "Embed size needs to be div by heads" # needs to prevent the situation where we try to split 256-dim 
                                                                                            # embedding into 7 parts, which is impossible
 
-        self.values = nn.Linear(self.head_dim, self.head_dim, bias=False)
-        self.keys = nn.Linear(self.head_dim, self.head_dim, bias=False)
-        self.queries = nn.Linear(self.head_dim, self.head_dim, bias=False)
-        self.fc_out = nn.Linear(embed_size, embed_size)
+        self.values = nn.Linear(self.embed_size, self.embed_size, bias=False)
+        self.keys = nn.Linear(self.embed_size, self.embed_size, bias=False)
+        self.queries = nn.Linear(self.embed_size, self.embed_size, bias=False)
+        self.fc_out = nn.Linear(embed_size, embed_size, bias=False)
 
     def forward(self, values, keys, query, mask):
         N = query.shape[0]
@@ -76,6 +76,7 @@ class Encoder(nn.Module):
     def __init__(
         self,
         src_vocab_size,
+        pad_idx,
         embed_size,
         num_layers,
         heads,
@@ -87,7 +88,7 @@ class Encoder(nn.Module):
         super(Encoder, self).__init__()
         self.embed_size = embed_size
         self.device = device
-        self.word_embedding = nn.Embedding(src_vocab_size, embed_size)
+        self.word_embedding = nn.Embedding(src_vocab_size, embed_size, pad_idx)
         self.position_embedding = nn.Embedding(max_length, embed_size)
 
         self.layers = nn.ModuleList(
