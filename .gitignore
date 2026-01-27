@@ -1,0 +1,8 @@
+.venv/
+__pychache__/
+input/
+dataset/
+.notebook/
+*.pdf
+*.zip
+*.ipynb
