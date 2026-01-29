@@ -199,6 +199,7 @@ class Transformer(nn.Module):
         
         self.encoder = Encoder(
             src_vocab_size,
+            src_pad_idx,
             embed_size,
             num_layers,
             heads,
